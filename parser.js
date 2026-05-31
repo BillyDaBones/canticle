@@ -29,7 +29,8 @@ export function parseShow(text) {
   if (!layout) return { title, attribution, slides: [] };
 
   const slidesData = data.slides || {};
-  const seen = new Set();
+  const seenIds = new Set();
+  const seenText = new Set();
   const slides = [];
 
   for (const entry of (layout.slides || [])) {
@@ -37,14 +38,25 @@ export function parseShow(text) {
     const slide = slidesData[sid];
     if (!slide) continue;
 
-    // Skip tag/title slides — they're screen display labels, not song lyrics
     if ((slide.globalGroup || '').toLowerCase() === 'tag') continue;
 
-    const collapsed = seen.has(sid);
-    seen.add(sid);
+    const collapsedById = seenIds.has(sid);
+    seenIds.add(sid);
 
-    const lines = collapsed ? [] : extractLines(slide, slidesData);
-    slides.push({ id: sid, group: slide.group || '', lines, collapsed });
+    const lines = collapsedById ? [] : extractLines(slide, slidesData);
+
+    // Collapse by content if the same words appeared in a previous slide,
+    // even when the slide ID differs (e.g. duplicated chorus slides).
+    const norm = normalizeText(lines);
+    const collapsedByText = !collapsedById && norm.length > 30 && seenText.has(norm);
+    if (!collapsedById && !collapsedByText) seenText.add(norm);
+
+    slides.push({
+      id: sid,
+      group: slide.group || '',
+      lines: (collapsedById || collapsedByText) ? [] : lines,
+      collapsed: collapsedById || collapsedByText,
+    });
   }
 
   return { title, attribution, slides };
@@ -66,6 +78,10 @@ function extractLines(slide, slidesData) {
     if (child) lines.push(...linesFromSlide(child));
   }
   return lines;
+}
+
+function normalizeText(lines) {
+  return lines.join(' ').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 function linesFromSlide(slide) {
