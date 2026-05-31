@@ -458,23 +458,25 @@ input[type="text"]::placeholder { color: #bbb; }
   margin-bottom: 9pt;
 }
 
-.stanza { margin-bottom: 8.5pt; }
-.stanza:last-of-type { margin-bottom: 0; }
-
-.tag {
-  display: inline-block;
-  font-family: var(--sans);
-  font-size: 6.7pt;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--muted);
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  padding: 1.6pt 7pt 1.3pt;
-  line-height: 1;
-  margin-bottom: 4.5pt;
+.song-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8.5pt;
+  outline: none;
+  border-radius: 3px;
 }
+
+.song-body:hover {
+  outline: 1.5px dashed var(--hair);
+  outline-offset: 3px;
+}
+
+.song-body:focus {
+  outline: 1.5px solid #ccc;
+  outline-offset: 3px;
+}
+
+.stanza { }
 
 .lyrics {
   font-family: var(--serif);
@@ -483,15 +485,14 @@ input[type="text"]::placeholder { color: #bbb; }
   color: var(--ink);
 }
 
-/* Collapsed repeat — centered, indented, no lyrics */
-.stanza.collapsed {
+/* Collapsed repeat — simple centered italic */
+.repeat-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 8.5pt;
+  color: var(--muted);
   text-align: center;
-  margin: 7pt 0 0;
-}
-.stanza.collapsed .tag {
-  margin-bottom: 0;
-  color: #9a9a9a;
-  letter-spacing: 0.1em;
+  padding: 1pt 0;
 }
 
 .attribution {
@@ -607,4 +608,7 @@ input[type="text"]::placeholder { color: #bbb; }
 
   .col.overflow { outline: none; }
   .col.overflow::before { display: none; }
+
+  .song-body:hover,
+  .song-body:focus { outline: none; }
 }

@@ -56,14 +56,10 @@ function songHtml(song) {
 
   const stanzas = song.slides.map(slide => {
     if (slide.collapsed) {
-      return `<div class="stanza collapsed"><span class="tag">${esc(slide.group)}</span></div>`;
+      return `<p class="repeat-label">— ${esc(slide.group)} —</p>`;
     }
     const lyrics = slide.lines.map(l => esc(l)).join('<br>');
-    return `
-      <div class="stanza">
-        <span class="tag">${esc(slide.group)}</span>
-        <div class="lyrics">${lyrics}</div>
-      </div>`;
+    return `<div class="stanza"><div class="lyrics">${lyrics}</div></div>`;
   }).join('');
 
   const attribution = song.attribution
@@ -73,7 +69,7 @@ function songHtml(song) {
   return `
     <div class="song">
       <h2 class="song-title">${esc(song.title)}</h2>
-      ${stanzas}
+      <div class="song-body" contenteditable="true" spellcheck="false">${stanzas}</div>
       ${attribution}
     </div>`;
 }
