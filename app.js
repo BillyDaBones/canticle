@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCover();
   initSlots();
   initPreviewControls();
+  initFormatting();
   renderSlots();
 });
 
@@ -222,6 +223,17 @@ function renderSlots() {
 function updatePreviewButton() {
   const hasAnySong = state.slots.some(s => s !== null);
   document.getElementById('preview-btn').disabled = !hasAnySong;
+}
+
+// ── Formatting shortcuts ──────────────────────────────────────────────────────
+
+function initFormatting() {
+  document.addEventListener('keydown', e => {
+    if (!e.target.closest('[contenteditable]')) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key === 'b') { e.preventDefault(); document.execCommand('bold'); }
+    if (mod && e.key === 'i') { e.preventDefault(); document.execCommand('italic'); }
+  });
 }
 
 // ── Preview ───────────────────────────────────────────────────────────────────

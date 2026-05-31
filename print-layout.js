@@ -59,7 +59,8 @@ function songHtml(song) {
       return `<p class="repeat-label">— ${esc(slide.group)} —</p>`;
     }
     const lyrics = slide.lines.map(l => esc(l)).join('<br>');
-    return `<div class="stanza"><div class="lyrics">${lyrics}</div></div>`;
+    const isChorus = /chorus|refrain/i.test(slide.group);
+    return `<div class="stanza${isChorus ? ' chorus' : ''}"><div class="lyrics">${lyrics}</div></div>`;
   }).join('');
 
   const attribution = song.attribution

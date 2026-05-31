@@ -476,7 +476,7 @@ input[type="text"]::placeholder { color: #bbb; }
   outline-offset: 3px;
 }
 
-.stanza { }
+.stanza.chorus .lyrics { font-weight: 600; }
 
 .lyrics {
   font-family: var(--serif);
