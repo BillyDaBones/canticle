@@ -252,6 +252,7 @@ function showPreview() {
   document.getElementById('screen-preview').hidden = false;
 
   const stack = document.getElementById('print-stack');
+
   const fit = () => {
     const scale = Math.min(1, (window.innerWidth - 64) / 1056);
     stack.style.zoom = scale;
@@ -261,6 +262,11 @@ function showPreview() {
   if (resizeHandler) window.removeEventListener('resize', resizeHandler);
   resizeHandler = fit;
   window.addEventListener('resize', resizeHandler);
+
+  // Strip inline zoom before the browser renders the print preview,
+  // then restore it afterwards so the screen view snaps back correctly.
+  window.addEventListener('beforeprint', () => { stack.style.zoom = ''; });
+  window.addEventListener('afterprint',  () => fit());
 
   // Check for column overflow after layout settles
   setTimeout(() => {

@@ -577,18 +577,26 @@ input[type="text"]::placeholder { color: #bbb; }
 @media print {
   html, body {
     background: #fff;
+    margin: 0;
     padding: 0;
   }
 
+  /* Hide every UI element — be explicit so sticky/fixed positioning can't bleed through */
+  #screen-builder,
+  .preview-toolbar,
   .no-print,
   .caption { display: none !important; }
 
-  #preview-container { padding: 0; }
+  #screen-preview { display: block !important; }
+  #preview-container { padding: 0; margin: 0; }
 
   .stack {
     gap: 0;
-    width: auto;
+    width: 11in;
+    margin: 0;
+    /* zoom is cleared by beforeprint JS handler; belt-and-suspenders fallback */
     zoom: 1 !important;
+    transform: none !important;
   }
 
   .sheet-wrap { width: 11in; }
@@ -597,6 +605,7 @@ input[type="text"]::placeholder { color: #bbb; }
     box-shadow: none;
     page-break-after: always;
     break-after: page;
+    position: relative; /* ensure no sticky bleed */
   }
 
   .sheet::after { display: none; }
