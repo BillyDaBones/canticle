@@ -11,7 +11,9 @@
 export function parseShow(text) {
   let data;
   try {
-    data = JSON.parse(text);
+    const parsed = JSON.parse(text);
+    // FreeShow saves shows as [id, showData] arrays
+    data = Array.isArray(parsed) ? parsed[1] : parsed;
   } catch {
     throw new Error('Not a valid JSON file');
   }
@@ -34,6 +36,9 @@ export function parseShow(text) {
     const sid = entry.id;
     const slide = slidesData[sid];
     if (!slide) continue;
+
+    // Skip tag/title slides — they're screen display labels, not song lyrics
+    if ((slide.globalGroup || '').toLowerCase() === 'tag') continue;
 
     const collapsed = seen.has(sid);
     seen.add(sid);
@@ -68,8 +73,11 @@ function linesFromSlide(slide) {
   for (const item of (slide.items || [])) {
     if (item.type && item.type !== 'text') continue;
     for (const line of (item.lines || [])) {
-      const text = (line.text || []).map(t => t.value || '').join('');
-      if (text.trim()) lines.push(text);
+      // Join multi-segment text, then split on  (FreeShow's inline line break)
+      const raw = (line.text || []).map(t => t.value || '').join('');
+      for (const segment of raw.split('')) {
+        if (segment.trim()) lines.push(segment.trim());
+      }
     }
   }
   return lines;
