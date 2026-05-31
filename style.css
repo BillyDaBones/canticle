@@ -449,14 +449,41 @@ input[type="text"]::placeholder { color: #bbb; }
   flex-direction: column;
 }
 
+.song-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6pt;
+  margin-bottom: 5pt;
+}
+
 .song-title {
   font-family: var(--serif);
   font-weight: 600;
   font-size: 13pt;
   line-height: 1.1;
   letter-spacing: 0.01em;
-  margin-bottom: 5pt;
 }
+
+.song-toggle {
+  font-family: var(--sans);
+  font-size: 6pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  padding: 1.5pt 6pt;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.6;
+  transition: color 0.1s, border-color 0.1s;
+}
+.song-toggle:hover { color: var(--ink); border-color: #bbb; }
+.song-toggle[data-compact="true"] { color: var(--ink); border-color: #bbb; }
 
 .song-body {
   display: flex;

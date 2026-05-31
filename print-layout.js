@@ -20,14 +20,14 @@ export function buildPrintLayout(songs, cover) {
     <div class="sheet">
       <div class="panel left">
         <div class="col">
-          ${songHtml(s[0])}
-          ${songHtml(s[1])}
+          ${songHtml(s[0], 0)}
+          ${songHtml(s[1], 1)}
         </div>
       </div>
       <div class="panel right">
         <div class="col">
-          ${songHtml(s[2])}
-          ${songHtml(s[3])}
+          ${songHtml(s[2], 2)}
+          ${songHtml(s[3], 3)}
         </div>
       </div>
     </div>
@@ -38,8 +38,8 @@ export function buildPrintLayout(songs, cover) {
     <div class="sheet">
       <div class="panel left">
         <div class="col">
-          ${songHtml(s[4])}
-          ${songHtml(s[5])}
+          ${songHtml(s[4], 4)}
+          ${songHtml(s[5], 5)}
         </div>
       </div>
       <div class="panel right">
@@ -51,26 +51,46 @@ export function buildPrintLayout(songs, cover) {
 </div>`;
 }
 
-function songHtml(song) {
-  if (!song) return '';
-
-  const stanzas = song.slides.map(slide => {
+export function renderStanzas(slides, compact = false) {
+  return slides.map(slide => {
     if (slide.collapsed) {
       return `<p class="repeat-label">— ${esc(slide.group)} —</p>`;
     }
-    const lyrics = slide.lines.map(l => esc(l)).join('<br>');
     const isChorus = /chorus|refrain/i.test(slide.group);
-    return `<div class="stanza${isChorus ? ' chorus' : ''}"><div class="lyrics">${lyrics}</div></div>`;
+    const lyricsHtml = compact ? compactLines(slide.lines) : slide.lines.map(l => esc(l)).join('<br>');
+    return `<div class="stanza${isChorus ? ' chorus' : ''}"><div class="lyrics">${lyricsHtml}</div></div>`;
   }).join('');
+}
+
+// Join lines within a stanza: insert <br> after sentence-ending punctuation,
+// otherwise join with ' / ' so the reader can still follow the phrasing.
+function compactLines(lines) {
+  let html = '';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const isLast = i === lines.length - 1;
+    html += esc(line);
+    if (!isLast) {
+      html += /[.!?;]$/.test(line) ? '<br>' : ' / ';
+    }
+  }
+  return html;
+}
+
+function songHtml(song, index) {
+  if (!song) return '';
 
   const attribution = song.attribution
     ? `<p class="attribution">${esc(song.attribution)}</p>`
     : '';
 
   return `
-    <div class="song">
-      <h2 class="song-title">${esc(song.title)}</h2>
-      <div class="song-body" contenteditable="true" spellcheck="false">${stanzas}</div>
+    <div class="song" data-song-index="${index}">
+      <div class="song-header">
+        <h2 class="song-title">${esc(song.title)}</h2>
+        <button class="song-toggle no-print" data-compact="false">Compact</button>
+      </div>
+      <div class="song-body" contenteditable="true" spellcheck="false">${renderStanzas(song.slides, false)}</div>
       ${attribution}
     </div>`;
 }

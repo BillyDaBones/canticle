@@ -1,5 +1,5 @@
 import { parseShow } from './parser.js';
-import { buildPrintLayout } from './print-layout.js';
+import { buildPrintLayout, renderStanzas } from './print-layout.js';
 
 // ── State ────────────────────────────────────────────────────────────────────
 
@@ -268,12 +268,31 @@ function showPreview() {
   window.addEventListener('beforeprint', () => { stack.style.zoom = ''; });
   window.addEventListener('afterprint',  () => fit());
 
+  initSongToggles(container);
+
   // Check for column overflow after layout settles
   setTimeout(() => {
     container.querySelectorAll('.col').forEach(col => {
       if (col.scrollHeight > col.clientHeight + 4) col.classList.add('overflow');
     });
   }, 150);
+}
+
+function initSongToggles(container) {
+  container.querySelectorAll('.song-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const songEl = btn.closest('.song');
+      const index = parseInt(songEl.dataset.songIndex, 10);
+      const song = state.slots[index];
+      if (!song) return;
+
+      const compact = btn.dataset.compact !== 'true';
+      btn.dataset.compact = compact;
+      btn.textContent = compact ? 'Expand' : 'Compact';
+
+      songEl.querySelector('.song-body').innerHTML = renderStanzas(song.slides, compact);
+    });
+  });
 }
 
 function showBuilder() {
